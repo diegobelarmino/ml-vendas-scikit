@@ -17,7 +17,8 @@ modelo com Scikit-Learn, avaliar com MSE e R² e prever dezembro.
 | Previsão de dezembro (treino jan–nov) | **R$ 3.356,36** |
 | Dezembro real | R$ 3.300,00 |
 | Erro absoluto | R$ 56,36 (**1,71%**) |
-| R² do split aleatório (como a referência) | 0,9805 — **inflado** |
+| MSE do holdout (1 ponto) | 3.176,86 |
+| R² e MSE do split aleatório (como a referência) | 0,9805 e 5.765,31 — **inflados** |
 | Previsão in-sample de dezembro | R$ 3.339,74 — ajuste, não previsão |
 
 ## Os três problemas da resolução de referência
@@ -84,7 +85,7 @@ source .venv/bin/activate
 
 pip install -e ".[dev]"
 vendas resumo        # números principais
-vendas relatorio     # reports/relatorio.md + 5 figuras
+vendas relatorio     # reports/relatorio.md + 6 figuras
 ```
 
 Sem o console script: `python -m vendas relatorio`.
@@ -101,7 +102,7 @@ src/vendas/
   relatorio.py  monta reports/relatorio.md
   cli.py        vendas resumo | relatorio
 tests/          49 testes
-reports/        relatorio.md + figuras
+reports/        relatorio.md + 6 figuras
 ```
 
 ## Decisões de método

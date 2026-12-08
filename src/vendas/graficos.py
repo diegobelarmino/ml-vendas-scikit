@@ -89,6 +89,24 @@ def serie_sintetica(base: pd.DataFrame, destino: Path) -> Path:
     return _salvar(fig, destino)
 
 
+def distribuicao_vendas(base: pd.DataFrame, destino: Path) -> Path:
+    _estilo()
+    fig, eixo = plt.subplots(figsize=(9, 4.5))
+    eixo.hist(base["vendas"], bins=6, color=AZUL, edgecolor="white")
+    eixo.axvline(
+        float(base["vendas"].mean()),
+        color=LARANJA,
+        linestyle="--",
+        label=f"média: {base['vendas'].mean():,.0f}".replace(",", "."),
+    )
+    eixo.set_title("Distribuição das vendas mensais (12 meses do desafio)")
+    eixo.set_xlabel("Vendas (R$)")
+    eixo.set_ylabel("Meses")
+    eixo.grid(axis="y", linestyle=":", alpha=0.6)
+    eixo.legend(frameon=False)
+    return _salvar(fig, destino)
+
+
 def comparacao_modelos(tabela: pd.DataFrame, destino: Path) -> Path:
     _estilo()
     ordenado = tabela.sort_values("mae", ascending=True)
@@ -153,6 +171,7 @@ def gerar_figuras(
         "desafio": serie_do_desafio(
             base_desafio, indice_treino, previsao_dezembro, pasta / "desafio.png"
         ),
+        "distribuicao": distribuicao_vendas(base_desafio, pasta / "distribuicao_vendas.png"),
         "serie": serie_sintetica(serie, pasta / "serie_sintetica.png"),
         "modelos": comparacao_modelos(tabela, pasta / "comparacao_modelos.png"),
         "futuro": previsao_futura(serie, datas_futuras, previsoes, pasta / "previsao_futura.png"),

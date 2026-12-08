@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import r2_score
+from sklearn.metrics import mean_squared_error, r2_score
 from sklearn.model_selection import TimeSeriesSplit, train_test_split
 
 from .avaliacao import dividir_cronologico, metricas, validar_temporal
@@ -60,7 +60,7 @@ def _avaliar_modelos(
     resultados = []
     for nome, fabrica in criar_modelos().items():
         por_fold = validar_temporal(lambda f=fabrica: f, X, y, n_splits=n_splits)
-        media = por_fold[["mae", "rmse", "mape", "r2"]].mean()
+        media = por_fold[["mae", "mse", "rmse", "mape", "r2"]].mean()
         resultados.append({"modelo": nome, **media.to_dict(), "tipo": "Modelo"})
     return resultados
 
@@ -81,7 +81,9 @@ def _parte_desafio() -> dict[str, object]:
         X_aleatorio, y_aleatorio, test_size=0.2, random_state=42
     )
     modelo_aleatorio = LinearRegression().fit(X_tr, y_tr)
-    r2_aleatorio = float(r2_score(y_te, modelo_aleatorio.predict(X_te)))
+    previsao_aleatoria = modelo_aleatorio.predict(X_te)
+    r2_aleatorio = float(r2_score(y_te, previsao_aleatoria))
+    mse_aleatorio = float(mean_squared_error(y_te, previsao_aleatoria))
 
     # Previsão in-sample: treinar com dezembro incluído.
     modelo_completo = LinearRegression().fit(X_aleatorio, y_aleatorio)
@@ -95,6 +97,7 @@ def _parte_desafio() -> dict[str, object]:
         "erro_holdout": erro_holdout,
         "erro_percentual": erro_holdout / real * 100,
         "r2_aleatorio": r2_aleatorio,
+        "mse_aleatorio": mse_aleatorio,
         "previsao_in_sample": previsao_in_sample,
         "coeficiente": float(modelo.coef_[0]),
         "intercepto": float(modelo.intercept_),
@@ -186,8 +189,9 @@ def gerar_relatorio(
                     f"({_pct(desafio['erro_percentual'])})",
                 ],
                 [
-                    "R² do split aleatório (como na referência)",
-                    f"{desafio['r2_aleatorio']:.4f} — alto porque o modelo viu dezembro no treino",
+                    "R² e MSE do split aleatório (como na referência)",
+                    f"R² {desafio['r2_aleatorio']:.4f} e MSE {_num(desafio['mse_aleatorio'])} "
+                    "— altos porque o modelo viu dezembro no treino",
                 ],
                 [
                     "Previsão in-sample de dezembro",
@@ -252,6 +256,9 @@ def gerar_relatorio(
                 ["Valor real", _brl(desafio["real"])],
                 ["Erro absoluto", _brl(desafio["erro_holdout"])],
                 ["Erro percentual", f"{_pct(desafio['erro_percentual'])}"],
+                ["MSE (1 ponto de teste)", _num(desafio["erro_holdout"] ** 2)],
+                ["MSE do split aleatório", _num(desafio["mse_aleatorio"])],
+                ["R² do split aleatório", f"{desafio['r2_aleatorio']:.4f}"],
             ],
         )
     )
@@ -270,12 +277,13 @@ def gerar_relatorio(
     )
     adicionar(
         _tabela(
-            ["Modelo", "Tipo", "MAE", "RMSE", "MAPE", "R²"],
+            ["Modelo", "Tipo", "MAE", "MSE", "RMSE", "MAPE", "R²"],
             [
                 [
                     str(linha["modelo"]),
                     str(linha["tipo"]),
                     _brl(float(linha["mae"])),
+                    _num(float(linha["mse"])),
                     _brl(float(linha["rmse"])),
                     f"{_pct(float(linha['mape']))}",
                     f"{float(linha['r2']):.4f}",
@@ -312,6 +320,7 @@ def gerar_relatorio(
             "(desvio padrão zero), o que explica o MAE idêntico ao da média histórica.\n"
         )
         adicionar(
+            "O R² negativo na tabela confirma: o modelo ficou pior que prever a média. "
             "Isso não quer dizer que árvore seja ruim: com defasagens (`lag_1`, `lag_12`) em vez "
             "de índice de tempo, ela costuma competir de igual para igual. O erro está em usar "
             "uma feature que só faz sentido extrapolada.\n"
@@ -352,6 +361,7 @@ def gerar_relatorio(
         adicionar("## 7. Figuras\n")
         legendas = {
             "desafio": "Holdout real: treino até novembro, previsão de dezembro",
+            "distribuicao": "Distribuição das vendas nos 12 meses",
             "serie": "Série sintética de 48 meses",
             "modelos": "MAE por modelo, incluindo baselines",
             "futuro": "Projeção dos próximos 6 meses",

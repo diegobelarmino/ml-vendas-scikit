@@ -26,13 +26,14 @@ def test_relatorio_mostra_erro_do_holdout(tmp_path):
     assert "R² do split aleatório" in texto
 
 
-def test_relatorio_gera_cinco_figuras(tmp_path):
+def test_relatorio_gera_seis_figuras(tmp_path):
     gerar_relatorio(tmp_path / "relatorio.md", tmp_path / "figuras")
 
     pngs = sorted(p.name for p in (tmp_path / "figuras").glob("*.png"))
     assert pngs == [
         "comparacao_modelos.png",
         "desafio.png",
+        "distribuicao_vendas.png",
         "previsao_futura.png",
         "residuos.png",
         "serie_sintetica.png",

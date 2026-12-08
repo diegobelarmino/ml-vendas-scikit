@@ -7,7 +7,7 @@ Do desafio de 12 pontos à validação temporal honesta: o que a referência faz
 | Pergunta | Resultado |
 | --- | --- |
 | Previsão de dezembro (treino jan–nov) | R$ 3.356,36 contra R$ 3.300,00 → erro de R$ 56,36 (1,71%) |
-| R² do split aleatório (como na referência) | 0.9805 — alto porque o modelo viu dezembro no treino |
+| R² e MSE do split aleatório (como na referência) | R² 0.9805 e MSE 5.765,31 — altos porque o modelo viu dezembro no treino |
 | Previsão in-sample de dezembro | R$ 3.339,74 — não é previsão, é ajuste |
 | Melhor modelo na série de 48 meses | Regressão linear (MAE R$ 81,91) |
 | Melhor baseline | Ingênuo (último valor) (MAE R$ 325,43) |
@@ -38,6 +38,9 @@ Treinando em janeiro–novembro e prevendo dezembro como holdout real:
 | Valor real | R$ 3.300,00 |
 | Erro absoluto | R$ 56,36 |
 | Erro percentual | 1,71% |
+| MSE (1 ponto de teste) | 3.176,86 |
+| MSE do split aleatório | 5.765,31 |
+| R² do split aleatório | 0.9805 |
 
 Com 12 pontos quase perfeitamente lineares, uma reta já resolve: o coeficiente de 115,45 por mês descreve a série inteira. O desafio é de ajuste, não de previsão — e é importante dizer isso.
 
@@ -45,14 +48,14 @@ Com 12 pontos quase perfeitamente lineares, uma reta já resolve: o coeficiente 
 
 Os 12 pontos não permitem comparar modelos. Por isso o projeto gera uma série sintética de 48 meses com tendência, sazonalidade e ruído conhecidos (gerador documentado em `dados.py`), e valida com `TimeSeriesSplit` — quatro janelas crescentes, treino sempre no passado, teste sempre no futuro.
 
-| Modelo | Tipo | MAE | RMSE | MAPE | R² |
-| --- | --- | --- | --- | --- | --- |
-| Regressão linear | Modelo | R$ 81,91 | R$ 99,34 | 2,56% | 0.7818 |
-| Ingênuo (último valor) | Baseline | R$ 325,43 | R$ 365,96 | 9,66% | -1.6728 |
-| Random forest | Modelo | R$ 372,16 | R$ 403,60 | 11,57% | -3.7034 |
-| Sazonal (ano anterior) | Baseline | R$ 549,51 | R$ 562,61 | 16,80% | -7.0940 |
-| Média histórica | Baseline | R$ 780,14 | R$ 817,12 | 22,63% | -14.9505 |
-| Gradient boosting | Modelo | R$ 780,14 | R$ 817,12 | 22,63% | -14.9505 |
+| Modelo | Tipo | MAE | MSE | RMSE | MAPE | R² |
+| --- | --- | --- | --- | --- | --- | --- |
+| Regressão linear | Modelo | R$ 81,91 | 10.647,62 | R$ 99,34 | 2,56% | 0.7818 |
+| Ingênuo (último valor) | Baseline | R$ 325,43 | 175.831,46 | R$ 365,96 | 9,66% | -1.6728 |
+| Random forest | Modelo | R$ 372,16 | 180.296,97 | R$ 403,60 | 11,57% | -3.7034 |
+| Sazonal (ano anterior) | Baseline | R$ 549,51 | 317.074,57 | R$ 562,61 | 16,80% | -7.0940 |
+| Média histórica | Baseline | R$ 780,14 | 695.561,64 | R$ 817,12 | 22,63% | -14.9505 |
+| Gradient boosting | Modelo | R$ 780,14 | 695.561,64 | R$ 817,12 | 22,63% | -14.9505 |
 
 O melhor modelo é **Regressão linear**, com MAE de R$ 81,91. O melhor baseline é **Ingênuo (último valor)**, com R$ 325,43. A diferença entre eles é o que o machine learning realmente agrega — e é isso que precisa ser reportado, não o R².
 
@@ -62,7 +65,7 @@ Baselines não têm features: eles repetem o último valor, o mesmo mês do ano 
 
 Random forest erra R$ 372,16 e gradient boosting R$ 780,14, contra R$ 81,91 da regressão linear. Não é falta de ajuste: é **extrapolação**. Árvore devolve a média da folha e nunca prevê valor fora do intervalo de `tendencia` visto no treino. Como o teste está sempre no futuro, `tendencia` cai fora do intervalo — e o modelo achata. No último fold, o gradient boosting prevê o mesmo valor para os 9 meses de teste (desvio padrão zero), o que explica o MAE idêntico ao da média histórica.
 
-Isso não quer dizer que árvore seja ruim: com defasagens (`lag_1`, `lag_12`) em vez de índice de tempo, ela costuma competir de igual para igual. O erro está em usar uma feature que só faz sentido extrapolada.
+O R² negativo na tabela confirma: o modelo ficou pior que prever a média. Isso não quer dizer que árvore seja ruim: com defasagens (`lag_1`, `lag_12`) em vez de índice de tempo, ela costuma competir de igual para igual. O erro está em usar uma feature que só faz sentido extrapolada.
 
 ## 5. Projeção dos próximos 6 meses
 
@@ -91,6 +94,10 @@ A projeção usa apenas tendência e sazonalidade — não lags. Modelo com lag 
 ### Holdout real: treino até novembro, previsão de dezembro
 
 ![Holdout real: treino até novembro, previsão de dezembro](desafio.png)
+
+### Distribuição das vendas nos 12 meses
+
+![Distribuição das vendas nos 12 meses](distribuicao_vendas.png)
 
 ### Série sintética de 48 meses
 

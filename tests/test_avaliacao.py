@@ -17,6 +17,7 @@ class TestMetricas:
         resultado = metricas([100, 200, 300], [100, 200, 300])
 
         assert resultado["mae"] == 0
+        assert resultado["mse"] == 0
         assert resultado["rmse"] == 0
         assert resultado["mape"] == 0
         assert resultado["r2"] == 1
@@ -25,6 +26,7 @@ class TestMetricas:
         resultado = metricas([100, 200], [110, 190])
 
         assert resultado["mae"] == pytest.approx(10)
+        assert resultado["mse"] == pytest.approx(100)
         assert resultado["rmse"] == pytest.approx(10)
         # MAPE é a média das razões: (10/100 + 10/200) / 2 = 7,5%
         assert resultado["mape"] == pytest.approx(7.5)
@@ -80,7 +82,7 @@ class TestValidacaoTemporal:
         resultado = validar_temporal(LinearRegression, X, y, n_splits=4)
 
         assert len(resultado) == 4
-        assert list(resultado.columns) == ["fold", "mae", "rmse", "mape", "r2"]
+        assert list(resultado.columns) == ["fold", "mae", "mse", "rmse", "mape", "r2"]
 
     def test_pontos_insuficientes_falham(self):
         X = pd.DataFrame({"tendencia": [0, 1, 2]})

@@ -38,6 +38,7 @@ def metricas(y_real: Sequence[float], y_previsto: Sequence[float]) -> dict[str, 
 
     return {
         "mae": float(mean_absolute_error(real, previsto)),
+        "mse": float(mean_squared_error(real, previsto)),
         "rmse": float(np.sqrt(mean_squared_error(real, previsto))),
         "mape": mape,
         "r2": float(r2_score(real, previsto)) if real.size > 1 else float("nan"),
