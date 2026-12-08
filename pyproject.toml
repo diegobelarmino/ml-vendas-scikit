@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ml-vendas-scikit"
+version = "0.1.0"
+description = "Previsão de vendas com Scikit-Learn: desafio de 12 meses e validação temporal em série sintética"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Diego Belarmino" }]
+dependencies = ["pandas>=2.2", "matplotlib>=3.9", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+vendas = "vendas.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/diegobelarmino/ml-vendas-scikit"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
