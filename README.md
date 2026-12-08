@@ -1,5 +1,9 @@
 # Previsão de vendas com Scikit-Learn
 
+[![CI](https://github.com/diegobelarmino/ml-vendas-scikit/actions/workflows/ci.yml/badge.svg)](https://github.com/diegobelarmino/ml-vendas-scikit/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Do desafio de 12 pontos à validação temporal honesta: prever vendas mensais sem
 enganar a si mesmo com métrica inflada.
 
