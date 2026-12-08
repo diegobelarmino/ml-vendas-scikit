@@ -20,6 +20,8 @@ ruff format .
 - **Nenhum número à mão** no relatório: tudo vem de `src/vendas/`.
 - Métricas em reais (MAE/RMSE) e percentual (MAPE); R² só para comparação interna.
 - A série sintética é gerada, não versionada: a fonte é `gerar_serie()`.
+- O notebook em `notebooks/` é executado pela CI; mantenha-o executável e com as
+  saídas atualizadas (`jupyter nbconvert --execute --inplace`).
 - Mudança de comportamento exige teste.
 
 ## Estrutura
@@ -34,9 +36,7 @@ src/vendas/relatorio.py  Markdown
 src/vendas/cli.py        argparse
 ```
 
-## Armadilhas conhecidas
-
-- Árvore não extrapola `tendencia`: no teste futuro ela achata. Use lags ou modelo linear.
+## Armadilhas conhecidas- Árvore não extrapola `tendencia`: no teste futuro ela achata. Use lags ou modelo linear.
 - MAPE estoura com venda zero; o código ignora esses pontos.
 - `r2_score` com um ponto de teste retorna NaN (tratado).
 - `TimeSeriesSplit` não embaralha — é o ponto, não um bug.

@@ -90,6 +90,14 @@ vendas relatorio     # reports/relatorio.md + 6 figuras
 
 Sem o console script: `python -m vendas relatorio`.
 
+## Notebook
+
+`notebooks/desafio.ipynb` — execução passo a passo do enunciado, com as saídas salvas.
+
+Diferente do notebook de referência, este roda de ponta a ponta: cada célula depende
+apenas das anteriores, e a CI executa o arquivo inteiro a cada push. Se uma célula
+quebrar, o build fica vermelho.
+
 ## Estrutura
 
 ```text
